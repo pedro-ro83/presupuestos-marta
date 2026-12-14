@@ -1,0 +1,254 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  type Concepto,
+  type Presupuesto,
+  calcularTotales,
+  cargarPresupuestos,
+  formatoEuros,
+  formatoFecha,
+  guardarPresupuestos,
+  hoyISO,
+  siguienteNumero,
+} from "@/lib/presupuestos";
+
+const conceptoVacio = (): Concepto => ({ nombre: "", precio: 0 });
+
+const colorEstado: Record<Presupuesto["estado"], string> = {
+  pendiente: "bg-amber-500",
+  aceptado: "bg-green-600",
+  rechazado: "bg-red-600",
+};
+
+export default function Home() {
+  const [vista, setVista] = useState<"nuevo" | "lista">("nuevo");
+  const [presupuestos, setPresupuestos] = useState<Presupuesto[]>([]);
+  const [cliente, setCliente] = useState("");
+  const [fechaCaducidad, setFechaCaducidad] = useState("");
+  const [conceptos, setConceptos] = useState<Concepto[]>([conceptoVacio()]);
+
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- localStorage no existe durante el renderizado en servidor */
+    setPresupuestos(cargarPresupuestos());
+    setFechaCaducidad(hoyISO());
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  const totales = calcularTotales(conceptos.filter((c) => c.precio > 0));
+
+  function actualizarConcepto(indice: number, campo: keyof Concepto, valor: string) {
+    setConceptos((anteriores) =>
+      anteriores.map((concepto, i) =>
+        i !== indice
+          ? concepto
+          : { ...concepto, [campo]: campo === "precio" ? parseFloat(valor) || 0 : valor }
+      )
+    );
+  }
+
+  function quitarConcepto(indice: number) {
+    setConceptos((anteriores) => anteriores.filter((_, i) => i !== indice));
+  }
+
+  function resetearFormulario() {
+    setCliente("");
+    setFechaCaducidad(hoyISO());
+    setConceptos([conceptoVacio()]);
+  }
+
+  function guardarPresupuesto(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+
+    const conceptosValidos = conceptos.filter((c) => c.nombre.trim() && c.precio > 0);
+    if (conceptosValidos.length === 0) {
+      alert("Añade al menos un concepto con nombre y precio.");
+      return;
+    }
+
+    const nuevo: Presupuesto = {
+      numero: siguienteNumero(presupuestos),
+      cliente: cliente.trim(),
+      conceptos: conceptosValidos,
+      fechaCaducidad,
+      fechaEmision: hoyISO(),
+      estado: "pendiente",
+    };
+
+    const actualizados = [...presupuestos, nuevo];
+    setPresupuestos(actualizados);
+    guardarPresupuestos(actualizados);
+    resetearFormulario();
+    setVista("lista");
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl p-5">
+      <header>
+        <h1 className="mb-1 text-2xl font-bold">Presupuestos</h1>
+      </header>
+
+      <nav className="mb-5 flex gap-2">
+        <button
+          type="button"
+          onClick={() => setVista("nuevo")}
+          className={`rounded-md border px-4 py-2 text-sm ${
+            vista === "nuevo"
+              ? "border-blue-600 bg-blue-600 text-white"
+              : "border-gray-300 bg-white"
+          }`}
+        >
+          Nuevo presupuesto
+        </button>
+        <button
+          type="button"
+          onClick={() => setVista("lista")}
+          className={`rounded-md border px-4 py-2 text-sm ${
+            vista === "lista"
+              ? "border-blue-600 bg-blue-600 text-white"
+              : "border-gray-300 bg-white"
+          }`}
+        >
+          Ver lista
+        </button>
+      </nav>
+
+      {vista === "nuevo" && (
+        <section className="rounded-lg bg-white p-5 shadow-sm">
+          <form onSubmit={guardarPresupuesto}>
+            <label htmlFor="campo-cliente" className="mb-1.5 mt-3.5 block text-sm font-semibold">
+              Cliente
+            </label>
+            <input
+              id="campo-cliente"
+              type="text"
+              required
+              value={cliente}
+              onChange={(e) => setCliente(e.target.value)}
+              className="w-full rounded-md border border-gray-300 p-2 text-sm"
+            />
+
+            <label className="mb-1.5 mt-3.5 block text-sm font-semibold">Conceptos</label>
+            <div>
+              {conceptos.map((concepto, indice) => (
+                <div key={indice} className="mb-2 flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Concepto"
+                    required
+                    value={concepto.nombre}
+                    onChange={(e) => actualizarConcepto(indice, "nombre", e.target.value)}
+                    className="flex-[2] rounded-md border border-gray-300 p-2 text-sm"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Precio"
+                    step="0.01"
+                    min="0"
+                    required
+                    value={concepto.precio || ""}
+                    onChange={(e) => actualizarConcepto(indice, "precio", e.target.value)}
+                    className="flex-1 rounded-md border border-gray-300 p-2 text-sm"
+                  />
+                  <button
+                    type="button"
+                    title="Quitar"
+                    onClick={() => quitarConcepto(indice)}
+                    className="rounded-md bg-red-600 px-2.5 py-2 text-white"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setConceptos((anteriores) => [...anteriores, conceptoVacio()])}
+              className="mt-2 w-full rounded-md border border-dashed border-gray-300 bg-gray-100 px-3 py-2"
+            >
+              + Añadir concepto
+            </button>
+
+            <label htmlFor="campo-caducidad" className="mb-1.5 mt-3.5 block text-sm font-semibold">
+              Fecha de caducidad
+            </label>
+            <input
+              id="campo-caducidad"
+              type="date"
+              required
+              value={fechaCaducidad}
+              onChange={(e) => setFechaCaducidad(e.target.value)}
+              className="w-full rounded-md border border-gray-300 p-2 text-sm"
+            />
+
+            <div className="mt-4.5 rounded-md bg-gray-100 p-3.5 text-sm">
+              <div className="mb-1 flex justify-between">
+                <span>Base imponible</span>
+                <span>{formatoEuros(totales.base)}</span>
+              </div>
+              <div className="mb-1 flex justify-between">
+                <span>IVA (21%)</span>
+                <span>{formatoEuros(totales.iva)}</span>
+              </div>
+              <div className="mb-1 flex justify-between">
+                <span>Retención IRPF (15%)</span>
+                <span>-{formatoEuros(totales.irpf)}</span>
+              </div>
+              <div className="mt-2 flex justify-between border-t border-gray-300 pt-2 text-base font-bold">
+                <span>Total</span>
+                <span>{formatoEuros(totales.total)}</span>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-5 w-full rounded-md bg-blue-600 p-3 text-white"
+            >
+              Guardar presupuesto
+            </button>
+          </form>
+        </section>
+      )}
+
+      {vista === "lista" && (
+        <section className="rounded-lg bg-white p-5 shadow-sm">
+          {presupuestos.length === 0 ? (
+            <p className="py-7 text-center text-gray-500">Todavía no hay presupuestos creados.</p>
+          ) : (
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  <th className="border-b border-gray-300 p-2 text-left text-sm">Número</th>
+                  <th className="border-b border-gray-300 p-2 text-left text-sm">Cliente</th>
+                  <th className="border-b border-gray-300 p-2 text-left text-sm">Fecha</th>
+                  <th className="border-b border-gray-300 p-2 text-left text-sm">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {presupuestos
+                  .slice()
+                  .reverse()
+                  .map((p) => (
+                    <tr key={p.numero}>
+                      <td className="border-b border-gray-300 p-2 text-sm">{p.numero}</td>
+                      <td className="border-b border-gray-300 p-2 text-sm">{p.cliente}</td>
+                      <td className="border-b border-gray-300 p-2 text-sm">
+                        {formatoFecha(p.fechaEmision)}
+                      </td>
+                      <td className="border-b border-gray-300 p-2 text-sm">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs capitalize text-white ${colorEstado[p.estado]}`}
+                        >
+                          {p.estado}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
