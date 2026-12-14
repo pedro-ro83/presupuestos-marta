@@ -66,3 +66,19 @@ export function formatoFecha(fechaISO: string): string {
 export function hoyISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+function normalizarTexto(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+}
+
+export function filtrarPorCliente(
+  presupuestos: Presupuesto[],
+  busqueda: string
+): Presupuesto[] {
+  const termino = normalizarTexto(busqueda.trim());
+  if (!termino) return presupuestos;
+  return presupuestos.filter((p) => normalizarTexto(p.cliente).includes(termino));
+}

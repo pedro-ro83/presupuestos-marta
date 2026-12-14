@@ -6,6 +6,7 @@ import {
   type Presupuesto,
   calcularTotales,
   cargarPresupuestos,
+  filtrarPorCliente,
   formatoEuros,
   formatoFecha,
   guardarPresupuestos,
@@ -27,6 +28,7 @@ export default function Home() {
   const [cliente, setCliente] = useState("");
   const [fechaCaducidad, setFechaCaducidad] = useState("");
   const [conceptos, setConceptos] = useState<Concepto[]>([conceptoVacio()]);
+  const [busqueda, setBusqueda] = useState("");
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- localStorage no existe durante el renderizado en servidor */
@@ -212,8 +214,19 @@ export default function Home() {
 
       {vista === "lista" && (
         <section className="rounded-lg bg-white p-5 shadow-sm">
+          <input
+            type="search"
+            placeholder="Buscar por cliente..."
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            className="mb-4 w-full rounded-md border border-gray-300 p-2 text-sm"
+          />
           {presupuestos.length === 0 ? (
             <p className="py-7 text-center text-gray-500">Todavía no hay presupuestos creados.</p>
+          ) : filtrarPorCliente(presupuestos, busqueda).length === 0 ? (
+            <p className="py-7 text-center text-gray-500">
+              Ningún presupuesto coincide con &quot;{busqueda}&quot;.
+            </p>
           ) : (
             <table className="w-full border-collapse">
               <thead>
@@ -225,7 +238,7 @@ export default function Home() {
                 </tr>
               </thead>
               <tbody>
-                {presupuestos
+                {filtrarPorCliente(presupuestos, busqueda)
                   .slice()
                   .reverse()
                   .map((p) => (
