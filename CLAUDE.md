@@ -29,3 +29,7 @@
   3. A Pull Request is not made if a task is not completed.
   
   4. No se margea a master/main si no hay autorizacion explicita del usuario.
+
+  5. Existe una rama "develop" creada a partir de master. Cada tarea sale de "develop" en su propia rama `feature-numero-de-tarea` (p.ej. feature-2.2) y, cuando la tarea esta en pruebas, se fusiona de vuelta en "develop".
+
+  6. A master solo se llega mediante una Pull Request que el usuario apruebe explicitamente. Nunca se fusiona directamente de una rama feature o de develop a master.
