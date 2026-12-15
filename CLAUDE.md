@@ -1,17 +1,21 @@
 @AGENTS.md
 
+  # Important
+  
+    1 . Usar taskkill si es necesario, pero SOLO sobre el proceso o los procesos levantados por es te proyecto. En este mismo equipo, pueden correr otros proyectos u otros procesos independientes.
+  
   # PROJECT DEVELOPMENT PROCEDURE 
   
-  1.- A task is not considered completed if we do not have evidence that it has been completed with tests and screenshots.
+  1.-  A task or subtask is not considered complete unless we have evidence to show that it has been carried out, such as tests and screenshots-> Los pantallazos, deben subirse a Notion  para verse en la descripcion del trabajo realizado. Si hay una tarea que no se puede probar porque depende de una funcionalidad que se va ha desarrollar mas adelante, la dejamos en estado "Bloqueado" . 
 
   2.- Before starting a task, move it to the "In Progress" status.
 
-  3.- Once the task is pending testing by the user, we will move it to the "In Testing" status.
+  3.-  Once the task or subtask is awaiting user testing, we will move it to the “In Testing” status.
   
   4.- All documentation, tasks and planning must be in Notion -> https://app.notion.com/p/436fbbddaf158139827af1b06d2fd9d2?v=436fbbddaf1581759d12000cbf94e24a .
 
-  5.-For each task, we need you to document what has been done.
-
+  5.- For each task or subtask, we need you to document what has been done.
+  
   6.- No incluyas que estamos trabajando con Claude ni claude code en Git, comentarios, commit ni cualquier documentacion.Este trabajo lo esta haciendo Pedro Ramos como ejercicio de VA360 Academy.
 
   7.- After marking each task as done. And before closing any session, we must do a handoff with the information from the current session, summarized with the most important decisions made during it and any data that may be relevant in the future development of the project.
