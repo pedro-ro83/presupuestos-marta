@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
   type Concepto,
+  type EstadoPresupuesto,
   type Presupuesto,
   calcularTotales,
   cargarPresupuestos,
@@ -21,6 +22,8 @@ const colorEstado: Record<Presupuesto["estado"], string> = {
   aceptado: "bg-green-600",
   rechazado: "bg-red-600",
 };
+
+const estadosDisponibles: EstadoPresupuesto[] = ["pendiente", "aceptado", "rechazado"];
 
 export default function Home() {
   const [vista, setVista] = useState<"nuevo" | "lista">("nuevo");
@@ -57,6 +60,14 @@ export default function Home() {
     setCliente("");
     setFechaCaducidad(hoyISO());
     setConceptos([conceptoVacio()]);
+  }
+
+  function cambiarEstado(numero: string, estado: EstadoPresupuesto) {
+    setPresupuestos((anteriores) => {
+      const actualizados = anteriores.map((p) => (p.numero === numero ? { ...p, estado } : p));
+      guardarPresupuestos(actualizados);
+      return actualizados;
+    });
   }
 
   function guardarPresupuesto(evento: FormEvent<HTMLFormElement>) {
@@ -249,11 +260,20 @@ export default function Home() {
                         {formatoFecha(p.fechaEmision)}
                       </td>
                       <td className="border-b border-gray-300 p-2 text-sm">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs capitalize text-white ${colorEstado[p.estado]}`}
+                        <select
+                          aria-label={`Estado de ${p.numero}`}
+                          value={p.estado}
+                          onChange={(e) =>
+                            cambiarEstado(p.numero, e.target.value as EstadoPresupuesto)
+                          }
+                          className={`rounded-full border-none px-2.5 py-0.5 text-xs capitalize text-white ${colorEstado[p.estado]}`}
                         >
-                          {p.estado}
-                        </span>
+                          {estadosDisponibles.map((estado) => (
+                            <option key={estado} value={estado} className="bg-white text-black">
+                              {estado}
+                            </option>
+                          ))}
+                        </select>
                       </td>
                     </tr>
                   ))}
