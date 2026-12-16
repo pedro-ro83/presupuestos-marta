@@ -6,7 +6,9 @@ import {
   type EstadoPresupuesto,
   type Presupuesto,
   calcularTotales,
+  DIAS_AVISO_PENDIENTE,
   cargarPresupuestos,
+  estaSinRespuesta,
   filtrarPorCliente,
   formatoEuros,
   formatoFecha,
@@ -253,11 +255,20 @@ export default function Home() {
                   .slice()
                   .reverse()
                   .map((p) => (
-                    <tr key={p.numero}>
+                    <tr
+                      key={p.numero}
+                      data-vencido={estaSinRespuesta(p)}
+                      className={estaSinRespuesta(p) ? "bg-red-100 text-red-800" : undefined}
+                    >
                       <td className="border-b border-gray-300 p-2 text-sm">{p.numero}</td>
                       <td className="border-b border-gray-300 p-2 text-sm">{p.cliente}</td>
                       <td className="border-b border-gray-300 p-2 text-sm">
                         {formatoFecha(p.fechaEmision)}
+                        {estaSinRespuesta(p) && (
+                          <span className="block text-xs font-semibold">
+                            +{DIAS_AVISO_PENDIENTE} días sin respuesta
+                          </span>
+                        )}
                       </td>
                       <td className="border-b border-gray-300 p-2 text-sm">
                         <select
