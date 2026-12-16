@@ -20,16 +20,13 @@
 
   7.- After marking each task as done. And before closing any session, we must do a handoff with the information from the current session, summarized with the most important decisions made during it and any data that may be relevant in the future development of the project.
 
+  8.- Ninguna tarea pasa a En pruebas sin su prueba end to end en verde, en ordenador y en móvil. Las capturas de evidencias/e2e/ se suben a la tarjeta de Notion.
+
   # GIT DEVELOPMENT BRANCHING
 
-  1. We do not work in master/main, under any circumstances.
+  1. All tasks are worked on as features or bug fixes, and each one must have its own independent branch.
 
-  2. All tasks are worked on as features or bug fixes, and each one must have its own independent branch.
-
-  3. A Pull Request is not made if a task is not completed.
   
-  4. No se margea a master/main si no hay autorizacion explicita del usuario.
+  2. Existe una rama "develop" creada a partir de master. Cada tarea sale de "develop" en su propia rama `feature-numero-de-tarea` (p.ej. feature-2.2) y, cuando la tarea esta en pruebas, se fusiona de vuelta en "develop".
 
-  5. Existe una rama "develop" creada a partir de master. Cada tarea sale de "develop" en su propia rama `feature-numero-de-tarea` (p.ej. feature-2.2) y, cuando la tarea esta en pruebas, se fusiona de vuelta en "develop".
-
-  6. A master solo se llega mediante una Pull Request que el usuario apruebe explicitamente. Nunca se fusiona directamente de una rama feature o de develop a master.
+ 
