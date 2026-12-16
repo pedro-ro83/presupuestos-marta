@@ -67,6 +67,17 @@ export function hoyISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Días pendiente a partir de los cuales se avisa en rojo (más de 30 días sin respuesta).
+export const DIAS_AVISO_PENDIENTE = 30;
+
+export function diasDesde(fechaISO: string, hoy: string = hoyISO()): number {
+  return Math.round((Date.parse(hoy) - Date.parse(fechaISO)) / 86_400_000);
+}
+
+export function estaSinRespuesta(p: Presupuesto, hoy: string = hoyISO()): boolean {
+  return p.estado === "pendiente" && diasDesde(p.fechaEmision, hoy) > DIAS_AVISO_PENDIENTE;
+}
+
 function normalizarTexto(texto: string): string {
   return texto
     .normalize("NFD")

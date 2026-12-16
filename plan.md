@@ -8,7 +8,7 @@
 ## Fase 2 — Encontrar: buscador por cliente y cambio de estado
 
 - **Historias y criterios cubiertos:** segundo y tercer criterio de la Historia 2 "Encontrar" (buscar por nombre de cliente y cambiar el estado a aceptado o rechazado de forma que se mantenga al volver a entrar otro día).
-- **Cómo lo compruebo al terminarla:** Marta escribe el nombre de un cliente en el buscador y la lista deja solo los presupuestos de ese cliente; marca uno como "aceptado" y otro como "rechazado", cierra la aplicación, la vuelve a abrir y los dos siguen con el mismo estado.
+- **Cómo lo compruebo al terminarla:** Marta escribe el nombre de un cliente en el buscador y la lista deja solo los presupuestos de ese cliente; marca uno como "aceptado" y otro como "rechazado", cierra la aplicación, la vuelve a abrir y los dos siguen con el mismo estado; un presupuesto que lleva más de 30 días pendiente aparece en rojo en la lista (tarea 2.4, añadida durante el desarrollo).
 
 ## Fase 3 — Exportar PDF y duplicar un presupuesto anterior
 
