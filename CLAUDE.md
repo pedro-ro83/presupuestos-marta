@@ -1,8 +1,5 @@
 @AGENTS.md
 
-  # Important
-  
-    1 . Usar taskkill si es necesario, pero SOLO sobre el proceso o los procesos levantados por es te proyecto. En este mismo equipo, pueden correr otros proyectos u otros procesos independientes.
   
   # PROJECT DEVELOPMENT PROCEDURE 
   

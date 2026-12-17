@@ -43,6 +43,14 @@ En `localStorage` del navegador (clave `presupuestos`). Los datos persisten al c
 
 El nombre de cliente se muestra en la lista mediante JSX (`{p.cliente}`), que React escapa automáticamente, por lo que ya no hay riesgo de HTML sin escapar como en la versión anterior en HTML plano.
 
+## Hooks de Claude Code
+
+En `.claude/hooks/` hay tres scripts de Node (sin jq ni bash, válidos en Windows), registrados en `.claude/settings.json`:
+
+- `proteger.mjs` (antes de ejecutar un comando Bash): bloquea `taskkill` por nombre de imagen de node, `git push` a master/main, `git push --force` y los borrados recursivos (`rm -rf`...). Al bloquear, explica qué hacer en su lugar.
+- `formatear.mjs` (después de editar o crear un archivo con Edit/Write): ejecuta `eslint --fix` sobre archivos `.ts`, `.tsx`, `.js`, `.mjs`... Arregla lo que ESLint puede corregir solo y, si queda un error que no se puede arreglar, lo devuelve para corregirlo. Los avisos (warnings) no bloquean. Requiere haber hecho `npm install`.
+- `sonido.mjs` (eventos Stop y Notification): reproduce un sonido de `C:\Windows\Media`. Con el argumento `fin` suena `tada.wav` cuando Claude termina; con `aviso` suena `Windows Exclamation.wav` cuando Claude necesita que hagas algo (por ejemplo, darle permiso). Para cambiar un sonido, edita la tabla `SONIDOS` del script. Nunca bloquea: si falla, solo avisa.
+
 ## Variables de ejemplo
 
 No aplica: no hay variables de entorno ni credenciales en este proyecto.
