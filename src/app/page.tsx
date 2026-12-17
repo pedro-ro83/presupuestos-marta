@@ -6,7 +6,9 @@ import {
   type EstadoPresupuesto,
   type Presupuesto,
   calcularTotales,
+  DIAS_AVISO_PENDIENTE,
   cargarPresupuestos,
+  estaSinRespuesta,
   filtrarPorCliente,
   formatoEuros,
   formatoFecha,
@@ -18,9 +20,10 @@ import {
 const conceptoVacio = (): Concepto => ({ nombre: "", precio: 0 });
 
 const colorEstado: Record<Presupuesto["estado"], string> = {
-  pendiente: "bg-amber-500",
-  aceptado: "bg-green-600",
-  rechazado: "bg-red-600",
+  // Tonos 700: dan contraste >= 4,5:1 con el texto blanco (WCAG AA).
+  pendiente: "bg-amber-700",
+  aceptado: "bg-green-700",
+  rechazado: "bg-red-700",
 };
 
 const estadosDisponibles: EstadoPresupuesto[] = ["pendiente", "aceptado", "rechazado"];
@@ -253,27 +256,45 @@ export default function Home() {
                   .slice()
                   .reverse()
                   .map((p) => (
-                    <tr key={p.numero}>
+                    <tr
+                      key={p.numero}
+                      data-vencido={estaSinRespuesta(p)}
+                      className={estaSinRespuesta(p) ? "bg-red-100 text-red-800" : undefined}
+                    >
                       <td className="border-b border-gray-300 p-2 text-sm">{p.numero}</td>
                       <td className="border-b border-gray-300 p-2 text-sm">{p.cliente}</td>
                       <td className="border-b border-gray-300 p-2 text-sm">
                         {formatoFecha(p.fechaEmision)}
+                        {estaSinRespuesta(p) && (
+                          <span className="block text-xs font-semibold">
+                            +{DIAS_AVISO_PENDIENTE} días sin respuesta
+                          </span>
+                        )}
                       </td>
                       <td className="border-b border-gray-300 p-2 text-sm">
-                        <select
-                          aria-label={`Estado de ${p.numero}`}
-                          value={p.estado}
-                          onChange={(e) =>
-                            cambiarEstado(p.numero, e.target.value as EstadoPresupuesto)
-                          }
-                          className={`rounded-full border-none px-2.5 py-0.5 text-xs capitalize text-white ${colorEstado[p.estado]}`}
-                        >
-                          {estadosDisponibles.map((estado) => (
-                            <option key={estado} value={estado} className="bg-white text-black">
-                              {estado}
-                            </option>
-                          ))}
-                        </select>
+                        {/* appearance-none: en iPhone (WebKit) el select nativo ignora el color de fondo */}
+                        <span className="relative inline-block">
+                          <select
+                            aria-label={`Estado de ${p.numero}`}
+                            value={p.estado}
+                            onChange={(e) =>
+                              cambiarEstado(p.numero, e.target.value as EstadoPresupuesto)
+                            }
+                            className={`appearance-none rounded-full border-none py-0.5 pl-2.5 pr-6 text-xs capitalize text-white ${colorEstado[p.estado]}`}
+                          >
+                            {estadosDisponibles.map((estado) => (
+                              <option key={estado} value={estado} className="bg-white text-black">
+                                {estado}
+                              </option>
+                            ))}
+                          </select>
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-white"
+                          >
+                            ▾
+                          </span>
+                        </span>
                       </td>
                     </tr>
                   ))}

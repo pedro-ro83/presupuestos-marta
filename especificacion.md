@@ -20,6 +20,7 @@ Como fotógrafa autónoma, quiero ver todos los presupuestos en una lista y busc
 - En la lista veo cada presupuesto con su número, su cliente, su fecha y su estado (pendiente, aceptado o rechazado).
 - Si escribo el nombre de un cliente en el buscador, la lista me muestra solo los presupuestos de ese cliente.
 - Puedo cambiar el estado de un presupuesto a aceptado o rechazado, y ese cambio se mantiene al volver a entrar en la lista otro día.
+- Un presupuesto que sigue "pendiente" y lleva más de 30 días desde su fecha de emisión se muestra en rojo en la lista; con 30 días o menos, o si está aceptado o rechazado, no se marca. *(Añadido durante el desarrollo, tarea 2.4.)*
 
 ### 3. Enviar
 

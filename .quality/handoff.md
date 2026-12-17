@@ -1,36 +1,35 @@
 # Handoff de sesión
 
 - Proyecto: Presupuestos de Marta (VA360 Academy)
-- Branch: master
-- Último commit: ninguno todavía — repositorio inicializado, sin commits
-- Cambios sin commitear: toda la migración a Next.js, `CLAUDE.md`/`AGENTS.md`, `evidencias/` y este mismo `handoff.md` — primer commit pendiente de autorización del usuario
+- Branch actual: develop (las ramas `feature-*` de la Fase 2 ya están fusionadas en develop; master todavía no contiene el trabajo de develop)
+- Último commit: 49b6727 "Hook de proteccion para comandos Bash peligrosos y ajuste de reglas del proyecto"
+- Cambios sin commitear: `.claude/settings.json`, `CLAUDE.md`, `README.md`, hooks nuevos (`cargar-handoff.mjs`, `formatear.mjs`, `sonido.mjs`) y `.vscode/`; esta actualización del handoff también queda sin commitear (los commits requieren permiso del usuario)
 - Backend de tracking: Notion (base de datos "CURSO CLAUDE CODE PRESUPUESTOS")
-- Tarea activa: ninguna en curso — Fase 1 (1.1 a 1.5) cerrada; 2.1 Buscador por cliente es la siguiente candidata
+- Tarea activa: ninguna — Fase 1 y Fase 2 completas; la siguiente es la Fase 3 (3.1 a 3.5, PDF y duplicar)
 
 ## Qué se hizo en esta sesión
 
-- Se detectó un repositorio Git abierto por error en la carpeta de usuario (`C:\Users\pedro`) que arrastraba archivos personales; se eliminó y se inicializó uno propio dentro del proyecto.
-- Se migró la aplicación de un único `index.html` autocontenido a Next.js 16 (App Router, TypeScript) + Tailwind CSS v4, con `postcss.config.mjs` (igual que el proyecto del curso).
-- Modelo de datos, numeración `053-` y cálculo de IVA/IRPF trasladados a `src/lib/presupuestos.ts`; formulario y lista reconstruidos como componente React en `src/app/page.tsx`.
-- Resuelto de paso un riesgo de seguridad que arrastraba la versión anterior (nombre de cliente sin escapar), ya que JSX escapa el texto automáticamente.
-- Probado: build y lint sin errores; prueba manual en navegador creando varios presupuestos (`053-1`, `053-2`...) sin huecos ni repeticiones, con cálculo de IVA/IRPF correcto.
-- Añadido `CLAUDE.md` con referencia a `AGENTS.md` y las reglas de proceso del curso (evidencia obligatoria, estados Por hacer/En desarrollo/En pruebas/Terminado, Notion como backend de seguimiento, no mencionar IA en git ni documentación).
-- Tablero de Notion ajustado al formato del curso: propiedad `Status` en español, propiedad `Código`, títulos con prefijo de código (`1.1`–`1.5`, `2.1`–`2.3`, `3.1`–`3.5`, `4.1`–`4.3`).
-- Fase 1 completa (`1.1`–`1.5`) marcada como "Terminado" en Notion, confirmada por el usuario tras probarla en su propio entorno.
-- Creada la carpeta `evidencias/` (capturas por fase, nombradas por código de tarea) y esta carpeta `.quality/` con el handoff.
+- El usuario confirmó que las tareas de la Fase 2 están probadas y pidió pasarlas a hechas.
+- En Notion, 2.1 y 2.2 ya estaban en "Terminado"; se movieron de "En pruebas" a "Terminado" la 2.3, la 2.4, la 2.5 y la fila de la Fase 2.
+- Comprobado con una consulta al tablero: 1.1–1.5 y 2.1–2.5 en "Terminado"; 3.1–3.5 y 4.1–4.3 en "Por hacer".
+- Comprobado en Git: `feature-2.1` a `feature-2.5`, `feature-2.2-e2e`, `feature-1.2-e2e` y `feature-e2e-crear` están fusionadas en develop.
+- Comprobado en disco: `evidencias/e2e/` tiene capturas de ordenador y de móvil (iPhone) de 2.1 a 2.5, además de las de la tarea 1.2.
 
 ## Decisiones tomadas
 
-- Stack: Next.js + TypeScript + Tailwind CSS (App Router), elegido porque el usuario pidió "algo escalable, rápido y que permita venderlo rápidamente" sin tener conocimientos técnicos para decidir el stack él mismo.
-- Persistencia: se mantiene `localStorage` por ahora; el usuario decidió no migrar todavía a una base de datos real (Prisma).
-- Convención de proceso (`CLAUDE.md`): ninguna tarea se da por "Terminado" sin evidencia (capturas); los commits y la documentación no deben mencionar Claude ni Claude Code (regla 6); handoff obligatorio antes de cerrar sesión (regla 7, añadida en esta sesión).
+- Stack: Next.js + TypeScript + Tailwind CSS (App Router), elegido por escalabilidad y rapidez para poder venderlo.
+- Persistencia: sigue en `localStorage`; la migración a base de datos (Prisma) no está decidida.
+- Proceso (`CLAUDE.md`): una tarea no pasa a "En pruebas" sin su prueba e2e en verde en ordenador y en móvil, con capturas subidas a la tarjeta de Notion; el usuario confirma antes de "Terminado"; ni commits ni documentación mencionan Claude.
+- Flujo Git: cada tarea sale de `develop` en su rama `feature-N.M` y se fusiona de vuelta en `develop` al quedar en pruebas.
+- Se cerró la fila de la Fase 2 junto con sus cinco tareas, porque el usuario dio por probada la fase completa.
 
 ## Preguntas abiertas / pendiente de decidir
 
-- El primer commit de Git sigue sin hacerse: falta autorización explícita del usuario.
-- No está decidido si en próximas fases se migra `localStorage` a una base de datos real (Prisma), para dar soporte a varios usuarios o vender la app.
-- Falta definir cómo debe comportarse el buscador por cliente (tarea 2.1): ¿coincidencia exacta o parcial, sensible a mayúsculas y acentos?
+- Fusionar `develop` en `master` (cierre de la Fase 2): sin hacer, falta decisión y permiso del usuario.
+- Hay cambios sin commitear en `.claude/`, `CLAUDE.md`, `README.md` y `.vscode/`: falta decidir qué entra en un commit y cuándo.
+- Sigue sin decidirse la migración de `localStorage` a base de datos real; la Fase 3 (PDF y duplicar) puede condicionarla.
+- La numeración correlativa tiene pendiente el caso de duplicar (anotado en el commit de la prueba e2e de 1.2); se resuelve en la Fase 3.
 
 ## Próximo paso concreto
 
-Empezar la tarea **2.1 Buscador por cliente**: mover la tarjeta a "En desarrollo" en Notion antes de tocar código, implementar el campo de búsqueda que filtra la lista por nombre de cliente, probarlo manualmente, capturar evidencia en `evidencias/fase-2-encontrar-y-estado/2.1-*.png`, documentar el "Desarrollo realizado" en la tarjeta de Notion y mover a "En pruebas" para que el usuario lo confirme.
+Empezar la **Fase 3**: crear la rama `feature-3.1` desde `develop`, mover la tarjeta 3.1 a "En desarrollo" en Notion antes de tocar código, implementarla, hacer la prueba e2e en ordenador y móvil, subir las capturas a la tarjeta, documentar lo hecho y pasarla a "En pruebas" para que el usuario la confirme.
